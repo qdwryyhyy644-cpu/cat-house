@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منزل القط المشاغب — النسخة الأولى</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      gap: 16px;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #1e293b;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid #334155;
+    }
+
+    .badge {
+      background: #0ea5e9;
+      color: #082f49;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+
+    .scene-container {
+      position: relative;
+      width: 100%;
+      max-width: 900px;
+      height: 430px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid #334155;
+      transition: background 0.5s ease;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    /* خلفيات الغرف الأربع */
+    .room-living { background: linear-gradient(180deg, #1e293b 0%, #334155 65%, #475569 65%, #3f3f46 100%); }
+    .room-challenge { background: linear-gradient(180deg, #172554 0%, #1e3a8a 65%, #1d4ed8 65%, #1e293b 100%); }
+    .room-window { background: linear-gradient(180deg, #0f172a 0%, #164e63 65%, #0e7490 65%, #1e293b 100%); }
+    .room-rest { background: linear-gradient(180deg, #2e1065 0%, #4c1d95 65%, #5b21b6 65%, #1e1b4b 100%); }
+
+    .room-label {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(6px);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .score-box {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(6px);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    /* فقاعة كلام القط */
+    .speech-bubble {
+      position: absolute;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 86%;
+      max-width: 560px;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      z-index: 5;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* جسم القط */
+    .cat-wrapper {
+      position: absolute;
+      bottom: 42px;
+      left: 50%;
+      transform: translateX(-50%);
+      transition: all 0.35s ease;
+      z-index: 4;
+    }
+
+    .cat-body {
+      width: 140px;
+      height: 125px;
+      background: #f97316;
+      border-radius: 55% 55% 45% 45%;
+      position: relative;
+      border: 3px solid #9a3412;
+      box-shadow: inset -10px -8px 0 rgba(0,0,0,0.12);
+    }
+
+    .ear {
+      position: absolute;
+      top: -22px;
+      width: 0;
+      height: 0;
+      border-left: 18px solid transparent;
+      border-right: 18px solid transparent;
+      border-bottom: 30px solid #f97316;
+    }
+    .ear.left { right: 14px; transform: rotate(-12deg); }
+    .ear.right { left: 14px; transform: rotate(12deg); }
+
+    .eyes {
+      position: absolute;
+      top: 36px;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .eye {
+      width: 22px;
+      height: 22px;
+      background: #fef08a;
+      border-radius: 50%;
+      border: 2px solid #1e293b;
+      position: relative;
+    }
+
+    .pupil {
+      width: 9px;
+      height: 14px;
+      background: #0f172a;
+      border-radius: 50%;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .nose-mouth {
+      position: absolute;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.95rem;
+      color: #431407;
+      font-weight: bold;
+    }
+
+    /* حركات الحالات */
+    .state-calm .cat-body { animation: breathe 2.8s infinite ease-in-out; }
+    .state-curious .cat-body { animation: tiltHead 1.1s infinite ease-in-out; }
+    .state-playful_challenge .cat-body { animation: bounceChallenge 0.65s infinite ease-in-out; }
+    .state-dramatic_reaction .cat-body { background: #ef4444; animation: shakeAngry 0.25s infinite; }
+    .state-victory .cat-body { background: #22c55e; animation: jumpWin 0.7s infinite ease-in-out; }
+
+    @keyframes breathe {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(1.04); }
+    }
+    @keyframes tiltHead {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-8deg) translateY(-4px); }
+    }
+    @keyframes bounceChallenge {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-16px) scale(1.05); }
+    }
+    @keyframes shakeAngry {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      25% { transform: translateX(-5px) rotate(-3deg); }
+      75% { transform: translateX(5px) rotate(3deg); }
+    }
+    @keyframes jumpWin {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-22px); }
+    }
+
+    /* لوحة الاختبار المؤقتة */
+    .tester-panel {
+      width: 100%;
+      max-width: 900px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: 0.2s;
+    }
+    button:hover { background: #475569; }
+    button.primary { background: #2563eb; border-color: #3b82f6; font-weight: 600; }
+    button.primary:hover { background: #1d4ed8; }
+
+    input, select {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+
+    .sim-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sim-form input[type="text"] { flex: 1; min-width: 200px; }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div>
+      <strong>منزل القط المشاغب</strong> — مسودة البناء الأولى
+    </div>
+    <span class="badge" id="stateBadge">الحالة: هادئ (calm)</span>
+  </div>
+
+  <div class="scene-container room-living" id="scene">
+    <div class="room-label" id="roomLabel">المكان: غرفة المعيشة</div>
+    <div class="score-box" id="scoreBox">نقاط التحدي: 0</div>
+
+    <div class="speech-bubble" id="speechBubble">
+      أهلاً بك في بيتي! أنا قط مشاغب وذكي... جرب تكلّمني أو اطرح عليّ تحدياً!
+    </div>
+
+    <div class="cat-wrapper state-calm" id="catWrapper">
+      <div class="cat-body">
+        <div class="ear left"></div>
+        <div class="ear right"></div>
+        <div class="eyes">
+          <div class="eye"><div class="pupil"></div></div>
+          <div class="eye"><div class="pupil"></div></div>
+        </div>
+        <div class="nose-mouth" id="catFace">ᴥ</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tester-panel">
+    <strong>لوحة تجربة سريعة (قبل ربط المحرك والفلترة):</strong>
+
+    <div class="controls-row">
+      <button onclick="setRoom('living', 'غرفة المعيشة')">غرفة المعيشة</button>
+      <button onclick="setRoom('challenge', 'ركن التحديات')">ركن التحديات</button>
+      <button onclick="setRoom('window', 'النافذة والمراقبة')">النافذة</button>
+      <button onclick="setRoom('rest', 'ركن الهدوء')">ركن الهدوء</button>
+    </div>
+
+    <div class="controls-row">
+      <button onclick="setState('calm', 'هادئ (calm)', 'ᴥ', 'أرتاح شوية وأراقب الأجواء...')">هادئ</button>
+      <button onclick="setState('curious', 'فضولي (curious)', 'o', 'هممم... وش هذا الشيء الجديد؟!')">فضولي</button>
+      <button onclick="setState('playful_challenge', 'تحدي ومشاغبة (playful_challenge)', 'w', 'يلا تحدّاني! ورّيني شطارتك!')">تحدي ومشاغبة</button>
+      <button onclick="setState('dramatic_reaction', 'انفعال كوميدي (dramatic_reaction)', 'X', 'أوووف! وش هالسؤال الصعب هذا؟!')">انفعال</button>
+      <button onclick="setState('victory', 'انتصار (victory)', '^‿^', 'كسبتها! مين التالي؟!')">انتصار</button>
+    </div>
+
+    <form class="sim-form" onsubmit="handleTestMessage(event)">
+      <input type="text" id="msgInput" placeholder="اكتب رسالة أو تحدٍ لتجربة التفاعل..." />
+      <button type="submit" class="primary">إرسال رسالة</button>
+    </form>
+  </div>
+
+  <script>
+    let score = 0;
+
+    function setRoom(roomKey, roomName) {
+      const scene = document.getElementById('scene');
+      scene.className = `scene-container room-${roomKey}`;
+      document.getElementById('roomLabel').textContent = `المكان: ${roomName}`;
+    }
+
+    function setState(stateKey, labelText, faceText, speechText) {
+      const wrapper = document.getElementById('catWrapper');
+      wrapper.className = `cat-wrapper state-${stateKey}`;
+      document.getElementById('stateBadge').textContent = `الحالة: ${labelText}`;
+      document.getElementById('catFace').textContent = faceText;
+      if (speechText) {
+        document.getElementById('speechBubble').textContent = speechText;
+      }
+    }
+
+    function addScore(points) {
+      score += points;
+      document.getElementById('scoreBox').textContent = `نقاط التحدي: ${score}`;
+    }
+
+    // منطق مبدئي بسيط جداً للاختبار فقط — سنستبدله بمحرك أذكى وأدق في الخطوة القادمة
+    function handleTestMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('msgInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const lower = text.toLowerCase();
+
+      if (lower.includes('تحدي') || lower.includes('لعبة')) {
+        setRoom('challenge', 'ركن التحديات');
+        setState(
+          'playful_challenge',
+          'تحدي ومشاغبة (playful_challenge)',
+          'w',
+          `قبلت التحدي بخصوص "${text}"! جاهز؟`
+        );
+        addScore(10);
+      } else if (lower.includes('صعب') || lower.includes('غبي') || lower.includes('مستحيل')) {
+        setRoom('living', 'غرفة المعيشة');
+        setState(
+          'dramatic_reaction',
+          'انفعال كوميدي (dramatic_reaction)',
+          'X',
+          `هااا؟ "${text}"؟ أنا قط ذكي وما أستسلم بسهولة!`
+        );
+      } else {
+        setRoom('window', 'النافذة والمراقبة');
+        setState(
+          'curious',
+          'فضولي (curious)',
+          'o',
+          `سمعتك تقول: "${text}"... احكي لي أكثر، فضولي اشتعل!`
+        );
+      }
+
+      input.value = '';
+    }
+  </script>
+</body>
+</html>
