@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منزل القط المشاغب — البث التفاعلي</title>
+  <title>منزل القط المشاغب — حركة واقعية</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -19,13 +19,13 @@
 
     .top-bar {
       width: 100%;
-      max-width: 920px;
+      max-width: 940px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      background: rgba(30, 41, 59, 0.85);
+      background: rgba(30, 41, 59, 0.88);
       padding: 10px 14px;
       border-radius: 14px;
       border: 1px solid #334155;
@@ -49,32 +49,31 @@
     .stage {
       position: relative;
       width: 100%;
-      max-width: 920px;
-      height: 500px;
+      max-width: 940px;
+      height: 520px;
       border-radius: 22px;
       overflow: hidden;
       border: 2px solid #334155;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
       background-size: cover;
       background-position: center;
-      transition: background-image 0.6s ease-in-out;
+      transition: background-image 0.65s ease-in-out;
     }
 
-    /* خلفيات غرف المنزل الواقعية (يمكنك استبدال الروابط بصور غرف من مجلدك مثل room-living.jpg) */
     .room-living {
-      background-image: linear-gradient(to top, rgba(9,13,22,0.88) 12%, rgba(9,13,22,0.2) 55%),
+      background-image: linear-gradient(to top, rgba(9,13,22,0.72) 8%, rgba(9,13,22,0.12) 55%),
       url('https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1200&q=80');
     }
     .room-challenge {
-      background-image: linear-gradient(to top, rgba(9,13,22,0.88) 12%, rgba(9,13,22,0.25) 55%),
+      background-image: linear-gradient(to top, rgba(9,13,22,0.72) 8%, rgba(9,13,22,0.15) 55%),
       url('https://images.unsplash.com/photo-1598550476439-6847785fcea6?auto=format&fit=crop&w=1200&q=80');
     }
     .room-window {
-      background-image: linear-gradient(to top, rgba(9,13,22,0.88) 12%, rgba(9,13,22,0.2) 55%),
+      background-image: linear-gradient(to top, rgba(9,13,22,0.72) 8%, rgba(9,13,22,0.12) 55%),
       url('https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80');
     }
     .room-rest {
-      background-image: linear-gradient(to top, rgba(9,13,22,0.9) 12%, rgba(9,13,22,0.3) 55%),
+      background-image: linear-gradient(to top, rgba(9,13,22,0.78) 8%, rgba(9,13,22,0.2) 55%),
       url('https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=1200&q=80');
     }
 
@@ -87,7 +86,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      z-index: 6;
+      z-index: 8;
     }
 
     .hud-pill {
@@ -99,20 +98,19 @@
       border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
-    /* فقاعة كلام القط */
     .speech-box {
       position: absolute;
       top: 62px;
       left: 50%;
       transform: translateX(-50%);
       width: 90%;
-      max-width: 600px;
-      background: rgba(255, 255, 255, 0.96);
+      max-width: 620px;
+      background: rgba(255, 255, 255, 0.95);
       color: #0f172a;
-      padding: 14px 18px;
+      padding: 13px 18px;
       border-radius: 18px;
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
-      z-index: 6;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+      z-index: 8;
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -125,255 +123,36 @@
     }
 
     .speech-text {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 600;
       line-height: 1.5;
     }
 
-    /* إطار القط الواقعي */
-    .cat-stage {
+    /* حاوية حركة القط في الغرفة (بدون أي إطار أو صندوق مرئي) */
+    .cat-mover {
       position: absolute;
-      bottom: 18px;
+      bottom: 28px;
       left: 50%;
       transform: translateX(-50%);
-      width: 260px;
-      height: 260px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 5;
+      transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.6s ease;
+      z-index: 6;
       pointer-events: none;
     }
 
-    .cat-photo {
-      width: 245px;
-      height: 245px;
-      object-fit: cover;
-      border-radius: 26px;
-      border: 3px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
-      transition: transform 0.35s ease, filter 0.35s ease;
-    }
+    /* مواضع القط حسب الغرفة */
+    .pos-living { left: 50%; bottom: 28px; }
+    .pos-challenge { left: 62%; bottom: 24px; }
+    .pos-window { left: 34%; bottom: 34px; }
+    .pos-rest { left: 54%; bottom: 22px; }
 
-    /* حركات واقعية ناعمة حسب الحالة */
-    .state-calm .cat-photo { animation: realBreathe 3.2s infinite ease-in-out; }
-    .state-curious .cat-photo { animation: realCurious 1.4s infinite ease-in-out; }
-    .state-playful_challenge .cat-photo { animation: realChallenge 0.85s infinite ease-in-out; }
-    .state-dramatic_reaction .cat-photo { animation: realDramatic 0.3s infinite; filter: contrast(1.12) saturate(1.2); }
-    .state-victory .cat-photo { animation: realVictory 0.9s infinite ease-in-out; }
-
-    @keyframes realBreathe {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.025); }
-    }
-    @keyframes realCurious {
-      0%, 100% { transform: rotate(0deg) scale(1.02); }
-      50% { transform: rotate(-4deg) scale(1.05); }
-    }
-    @keyframes realChallenge {
-      0%, 100% { transform: translateY(0) scale(1.03); }
-      50% { transform: translateY(-10px) scale(1.06); }
-    }
-    @keyframes realDramatic {
-      0%, 100% { transform: translateX(0) rotate(0deg); }
-      25% { transform: translateX(-4px) rotate(-1.5deg); }
-      75% { transform: translateX(4px) rotate(1.5deg); }
-    }
-    @keyframes realVictory {
-      0%, 100% { transform: translateY(0) scale(1.02); }
-      50% { transform: translateY(-14px) scale(1.07); }
-    }
-
-    /* لوحة المشرف القابلة للإخفاء */
-    .admin-panel {
-      width: 100%;
-      max-width: 920px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 16px;
-      padding: 14px;
-      display: grid;
-      gap: 10px;
-    }
-    .admin-panel.hidden { display: none; }
-
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    button {
-      background: #334155;
-      color: #f8fafc;
-      border: 1px solid #475569;
-      padding: 8px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 0.85rem;
-    }
-    button:hover { background: #475569; }
-    button.primary { background: #2563eb; border-color: #3b82f6; font-weight: 600; }
-
-    .sim-form {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    input[type="text"] {
-      flex: 1;
-      min-width: 180px;
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid #475569;
-      padding: 9px 12px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-    }
-  </style>
-</head>
-<body>
-
-  <div class="top-bar">
-    <div><strong>منزل القط المشاغب</strong> — البث التفاعلي الواقعي</div>
-    <div class="top-actions">
-      <span class="badge" id="stateBadge">الحالة: هادئ</span>
-      <button onclick="toggleAdminPanel()">إخفاء / إظهار لوحة التحكم</button>
-    </div>
-  </div>
-
-  <div class="stage room-living" id="stage">
-    <div class="hud-top">
-      <div class="hud-pill" id="roomLabel">المكان: غرفة المعيشة</div>
-      <div class="hud-pill" id="scoreBox">نقاط التحدي: 0</div>
-    </div>
-
-    <div class="speech-box">
-      <span class="viewer-tag" id="viewerTag">في انتظار تفاعل الجمهور...</span>
-      <div class="speech-text" id="speechText">
-        أهلاً بالجميع في بيتي! اكتبوا في التعليقات تحدياً أو سؤالاً ذكياً وخلّونا نشوف شطارتكم.
-      </div>
-    </div>
-
-    <div class="cat-stage state-calm" id="catStage">
-      <img
-        id="catPhoto"
-        class="cat-photo"
-        src="cat-calm.png"
-        onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80';"
-        alt="القط المشاغب"
-      />
-    </div>
-  </div>
-
-  <div class="admin-panel" id="adminPanel">
-    <strong>لوحة اختبار المشرف (تُخفى أثناء البث المباشر):</strong>
-
-    <div class="controls-row">
-      <button onclick="setRoom('living', 'غرفة المعيشة')">غرفة المعيشة</button>
-      <button onclick="setRoom('challenge', 'ركن التحديات')">ركن التحديات</button>
-      <button onclick="setRoom('window', 'النافذة والمراقبة')">النافذة</button>
-      <button onclick="setRoom('rest', 'ركن الهدوء')">ركن الهدوء</button>
-    </div>
-
-    <div class="controls-row">
-      <button onclick="setState('calm', 'هادئ', 'أراقب الأجواء بهدوء... من عنده سؤال ذكي؟')">هادئ</button>
-      <button onclick="setState('curious', 'فضولي', 'هممم... لفت انتباهي هذا الكلام! احكِ لي أكثر!')">فضولي</button>
-      <button onclick="setState('playful_challenge', 'تحدي ومشاغبة', 'قبلت التحدي! ورّوني ذكاءكم في التعليقات!')">تحدي</button>
-      <button onclick="setState('dramatic_reaction', 'انفعال كوميدي', 'هااا؟! وش هالموقف الصعب هذا؟!')">انفعال</button>
-      <button onclick="setState('victory', 'انتصار', 'كسبتها بجدارة! مين يتحدى بعد؟')">انتصار</button>
-    </div>
-
-    <form class="sim-form" onsubmit="simulateViewer(event)">
-      <input type="text" id="viewerName" placeholder="اسم المشاهد (مثال: أحمد)" />
-      <input type="text" id="viewerMsg" placeholder="تعليق المشاهد..." />
-      <button type="submit" class="primary">محاكاة تعليق</button>
-    </form>
-  </div>
-
-  <script>
-    let score = 0;
-
-    // خريطة الصور الواقعية لكل حالة (مع صورة احتياطية واقعية تلقائية في حال عدم رفع الملف بعد)
-    const stateAssets = {
-      calm: {
-        local: 'cat-calm.png',
-        fallback: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80'
-      },
-      curious: {
-        local: 'cat-curious.png',
-        fallback: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=600&q=80'
-      },
-      playful_challenge: {
-        local: 'cat-challenge.png',
-        fallback: 'https://images.unsplash.com/photo-1519052537078-e6302a4968d4?auto=format&fit=crop&w=600&q=80'
-      },
-      dramatic_reaction: {
-        local: 'cat-angry.png',
-        fallback: 'https://images.unsplash.com/photo-1533738363-b7f9aef128ce?auto=format&fit=crop&w=600&q=80'
-      },
-      victory: {
-        local: 'cat-victory.png',
-        fallback: 'https://images.unsplash.com/photo-1495360010541-f48722b34f7d?auto=format&fit=crop&w=600&q=80'
-      }
-    };
-
-    function toggleAdminPanel() {
-      document.getElementById('adminPanel').classList.toggle('hidden');
-    }
-
-    function setRoom(roomKey, roomName) {
-      document.getElementById('stage').className = `stage room-${roomKey}`;
-      document.getElementById('roomLabel').textContent = `المكان: ${roomName}`;
-    }
-
-    function setState(stateKey, labelText, speechText, viewer = 'البث المباشر') {
-      const catStage = document.getElementById('catStage');
-      const catPhoto = document.getElementById('catPhoto');
-      const asset = stateAssets[stateKey] || stateAssets.calm;
-
-      catStage.className = `cat-stage state-${stateKey}`;
-      document.getElementById('stateBadge').textContent = `الحالة: ${labelText}`;
-      document.getElementById('viewerTag').textContent = `رداً على: ${viewer}`;
-      if (speechText) {
-        document.getElementById('speechText').textContent = speechText;
-      }
-
-      catPhoto.onerror = function () {
-        this.onerror = null;
-        this.src = asset.fallback;
-      };
-      catPhoto.src = asset.local;
-    }
-
-    function addScore(points) {
-      score += points;
-      document.getElementById('scoreBox').textContent = `نقاط التحدي: ${score}`;
-    }
-
-    function simulateViewer(e) {
-      e.preventDefault();
-      const nameInput = document.getElementById('viewerName');
-      const msgInput = document.getElementById('viewerMsg');
-      const viewer = nameInput.value.trim() || 'مشاهد';
-      const text = msgInput.value.trim();
-      if (!text) return;
-
-      const lower = text.toLowerCase();
-      if (lower.includes('تحدي') || lower.includes('لعبة')) {
-        setRoom('challenge', 'ركن التحديات');
-        setState('playful_challenge', 'تحدي ومشاغبة', `يا ${viewer}، قبلت تحديك! خلّنا نشوف مين أذكى!`, viewer);
-        addScore(10);
-      } else if (lower.includes('صعب') || lower.includes('مستحيل')) {
-        setRoom('living', 'غرفة المعيشة');
-        setState('dramatic_reaction', 'انفعال كوميدي', `هااا يا ${viewer}؟ تقول "${text}"؟ أنا قط ذكي وما أستسلم!`, viewer);
-      } else {
-        setRoom('window', 'النافذة والمراقبة');
-        setState('curious', 'فضولي', `سمعتك يا ${viewer} تقول: "${text}"... احكِ لي أكثر!`, viewer);
-      }
-
-      msgInput.value = '';
-    }
-  </script>
-</body>
-</html>
+    /* ظل واقعي على أرضية الغرفة أسفل القط */
+    .cat-shadow {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 170px;
+      height: 26px;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0) 72%);
+      border-radius: 50%;
+      transition
