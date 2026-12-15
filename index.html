@@ -62,7 +62,7 @@
       justify-content: center;
     }
 
-    /* فيديو الأسد القافز */
+    /* فيديو المشهد الاحترافي */
     .bg-video {
       position: absolute;
       inset: 0;
@@ -70,7 +70,7 @@
       height: 100%;
       object-fit: cover;
       opacity: 0;
-      transform: scale(1.04);
+      transform: scale(1.03);
       transition: opacity 0.35s ease, transform 0.6s ease;
       z-index: 1;
     }
@@ -80,15 +80,15 @@
       transform: scale(1);
     }
 
-    /* طبقة تدرج سينمائي لإبراز النصوص والبطاقة بوضوح */
+    /* تدرج خفيف أسفل الشاشة لإبراز اسم الداعم مع إبقاء الفيديو واضحاً بالكامل */
     .vignette {
       position: absolute;
       inset: 0;
       background: linear-gradient(
         to bottom,
-        rgba(5, 7, 13, 0.68) 0%,
-        rgba(5, 7, 13, 0.25) 45%,
-        rgba(5, 7, 13, 0.82) 100%
+        rgba(5, 7, 13, 0.15) 0%,
+        rgba(5, 7, 13, 0.05) 55%,
+        rgba(5, 7, 13, 0.85) 100%
       );
       opacity: 0;
       transition: opacity 0.35s ease;
@@ -125,41 +125,44 @@
       font-size: 0.92rem;
     }
 
-    /* بطاقة الترحيب الفخمة للداعم */
-    .supporter-card {
-      position: relative;
+    /* شريط الترحيب السينمائي أسفل الفيديو */
+    .supporter-banner {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 4;
       display: none;
-      flex-direction: column;
       align-items: center;
       gap: 14px;
-      padding: 24px 28px;
-      border-radius: 24px;
-      background: rgba(9, 13, 22, 0.72);
+      padding: 12px 20px;
+      border-radius: 20px;
+      background: rgba(9, 13, 22, 0.78);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.75);
-      max-width: 90%;
-      text-align: center;
-      animation: cardEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+      width: 92%;
+      max-width: 580px;
+      animation: bannerSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .stage.active .supporter-card {
+    .stage.active .supporter-banner {
       display: flex;
     }
 
-    @keyframes cardEnter {
-      from { opacity: 0; transform: translateY(20px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+    @keyframes bannerSlideUp {
+      from { opacity: 0; transform: translate(-50%, 22px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
     }
 
     .avatar-ring {
-      width: 104px;
-      height: 104px;
+      width: 72px;
+      height: 72px;
+      min-width: 72px;
       border-radius: 50%;
       padding: 3px;
       background: linear-gradient(135deg, #fbbf24, #f97316);
-      box-shadow: 0 0 28px rgba(251, 191, 36, 0.45);
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.45);
     }
 
     .avatar-img {
@@ -171,24 +174,29 @@
       display: block;
     }
 
+    .banner-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-align: right;
+    }
+
     .gift-label {
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 700;
       color: #fbbf24;
-      letter-spacing: 0.3px;
     }
 
     .supporter-name {
-      font-size: 1.65rem;
+      font-size: 1.35rem;
       font-weight: 900;
       color: #ffffff;
-      line-height: 1.25;
+      line-height: 1.2;
     }
 
     .welcome-line {
-      font-size: 0.98rem;
+      font-size: 0.9rem;
       color: #e2e8f0;
-      font-weight: 500;
     }
 
     /* لوحة تجربة المشرف */
@@ -252,7 +260,7 @@
     <video
       id="lionVideo"
       class="bg-video"
-      src="lion-run.mp4"
+      src="20261215_180521.mp4"
       muted
       playsinline
       loop
@@ -266,7 +274,7 @@
       <p>يتم تشغيل مشهد الترحيب تلقائياً عند وصول أي هدية</p>
     </div>
 
-    <div class="supporter-card">
+    <div class="supporter-banner">
       <div class="avatar-ring">
         <img
           id="supporterAvatar"
@@ -275,9 +283,11 @@
           alt="صورة الداعم"
         />
       </div>
-      <div class="gift-label" id="giftLabel">هدية مميزة</div>
-      <div class="supporter-name" id="supporterName">داعم البث</div>
-      <div class="welcome-line" id="welcomeLine">أهلاً بك في مقدمة البث!</div>
+      <div class="banner-text">
+        <div class="gift-label" id="giftLabel">هدية مميزة</div>
+        <div class="supporter-name" id="supporterName">داعم البث</div>
+        <div class="welcome-line" id="welcomeLine">أهلاً بك في مقدمة البث!</div>
+      </div>
     </div>
   </div>
 
@@ -319,7 +329,7 @@
       void stage.offsetWidth;
       stage.classList.add('active');
 
-      if (video && video.src) {
+      if (video) {
         video.currentTime = 0;
         video.play().catch(() => {});
       }
